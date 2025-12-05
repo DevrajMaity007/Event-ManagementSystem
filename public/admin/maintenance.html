@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance - Admin Panel</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--light-text);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Event Management System</h1>
+            <nav>
+                <ul id="nav-links"></ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 style="margin: 30px 0 20px 0;">Maintenance</h2>
+        
+        <div id="alert"></div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('memberships')">Memberships</button>
+            <button class="tab" onclick="switchTab('vendors')">Vendors</button>
+            <button class="tab" onclick="switchTab('users')">Users</button>
+            <button class="tab" onclick="switchTab('vendor-memberships')">Vendor Memberships</button>
+        </div>
+        
+        <!-- Memberships Tab -->
+        <div id="memberships" class="tab-content active">
+            <div class="card">
+                <div class="card-header flex-between">
+                    <h2>Membership Management</h2>
+                    <button class="btn btn-success" onclick="openModal('membershipModal')">Add Membership</button>
+                </div>
+                
+                <table id="membershipsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Duration</th>
+                            <th>Price</th>
+                            <th>Features</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Vendors Tab -->
+        <div id="vendors" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Vendor Management</h2>
+                </div>
+                
+                <table id="vendorsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Category</th>
+                            <th>Email</th>
+                            <th>Membership</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Users Tab -->
+        <div id="users" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>User Management</h2>
+                </div>
+                
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Vendor Memberships Tab -->
+        <div id="vendor-memberships" class="tab-content">
+            <div class="card">
+                <div class="card-header flex-between">
+                    <h2>Vendor Membership Management</h2>
+                    <button class="btn btn-success" onclick="openModal('vendorMembershipModal')">Add Vendor Membership</button>
+                </div>
+                
+                <table id="vendorMembershipsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Vendor</th>
+                            <th>Membership</th>
+                            <th>Membership Number</th>
+                            <th>Start Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Membership Modal -->
+    <div id="membershipModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="membershipModalTitle">Add Membership</h2>
+                <span class="modal-close" onclick="closeModal('membershipModal')">&times;</span>
+            </div>
+            <form id="membershipForm" onsubmit="handleMembershipSubmit(event)">
+                <input type="hidden" id="membershipId">
+                
+                <div class="form-group">
+                    <label for="membershipName">Membership Name *</label>
+                    <input type="text" id="membershipName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Duration * (Default: 6 months selected)</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="duration6" name="duration" value="6 months" checked>
+                            <label for="duration6">6 Months</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="duration12" name="duration" value="1 year">
+                            <label for="duration12">1 Year</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="duration24" name="duration" value="2 years">
+                            <label for="duration24">2 Years</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="membershipPrice">Price (₹) *</label>
+                    <input type="number" id="membershipPrice" required min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="membershipFeatures">Features (comma separated)</label>
+                    <textarea id="membershipFeatures" rows="3"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-success">Save Membership</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Vendor Membership Modal -->
+    <div id="vendorMembershipModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Vendor Membership</h2>
+                <span class="modal-close" onclick="closeModal('vendorMembershipModal')">&times;</span>
+            </div>
+            <form id="vendorMembershipForm" onsubmit="handleVendorMembershipSubmit(event)">
+                <div class="form-group">
+                    <label for="vendorSelect">Vendor *</label>
+                    <select id="vendorSelect" required></select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="membershipSelect">Membership *</label>
+                    <select id="membershipSelect" required></select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="membershipNumber">Membership Number *</label>
+                    <input type="text" id="membershipNumber" required>
+                </div>
+                
+                <button type="submit" class="btn btn-success">Add Membership</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin.js"></script>
+    <script>
+        let currentUser;
+        let memberships = [];
+        let vendors = [];
+        let users = [];
+        let vendorMemberships = [];
+        
+        async function init() {
+            currentUser = await requireAuth('admin');
+            if (!currentUser) return;
+            
+            initNavigation('admin');
+            await loadAllData();
+        }
+        
+        function switchTab(tabName) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding content
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        async function loadAllData() {
+            showLoading();
+            
+            const [membershipsResult, vendorsResult, usersResult, vmResult] = await Promise.all([
+                apiRequest('/api/admin/memberships'),
+                apiRequest('/api/admin/vendors'),
+                apiRequest('/api/admin/users'),
+                apiRequest('/api/admin/vendor-memberships')
+            ]);
+            
+            hideLoading();
+            
+            if (membershipsResult.success) {
+                memberships = membershipsResult.memberships;
+                renderMembershipsTable();
+            }
+            
+            if (vendorsResult.success) {
+                vendors = vendorsResult.vendors;
+                renderVendorsTable();
+                populateVendorSelect();
+            }
+            
+            if (usersResult.success) {
+                users = usersResult.users;
+                renderUsersTable();
+            }
+            
+            if (vmResult.success) {
+                vendorMemberships = vmResult.vendorMemberships;
+                renderVendorMembershipsTable();
+            }
+            
+            populateMembershipSelect();
+        }
+        
+        function renderMembershipsTable() {
+            const tbody = document.querySelector('#membershipsTable tbody');
+            tbody.innerHTML = memberships.map(m => `
+                <tr>
+                    <td>${m.id}</td>
+                    <td>${m.name}</td>
+                    <td>${m.duration}</td>
+                    <td>${formatCurrency(m.price)}</td>
+                    <td>${m.features ? m.features.join(', ') : 'None'}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick='editMembership(${JSON.stringify(m)})'>Edit</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderVendorsTable() {
+            const tbody = document.querySelector('#vendorsTable tbody');
+            tbody.innerHTML = vendors.map(v => `
+                <tr>
+                    <td>${v.id}</td>
+                    <td>${v.name}</td>
+                    <td>${v.username}</td>
+                    <td>${v.category || 'N/A'}</td>
+                    <td>${v.email}</td>
+                    <td>${v.membershipStatus || 'inactive'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="viewVendor(${v.id})">View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderUsersTable() {
+            const tbody = document.querySelector('#usersTable tbody');
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.username}</td>
+                    <td>${u.email}</td>
+                    <td>${u.phone || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="viewUser(${u.id})">View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderVendorMembershipsTable() {
+            const tbody = document.querySelector('#vendorMembershipsTable tbody');
+            tbody.innerHTML = vendorMemberships.map(vm => {
+                const vendor = vendors.find(v => v.id === vm.vendorId);
+                const membership = memberships.find(m => m.id === vm.membershipId);
+                return `
+                    <tr>
+                        <td>${vm.id}</td>
+                        <td>${vendor ? vendor.name : 'N/A'}</td>
+                        <td>${membership ? membership.name : 'N/A'}</td>
+                        <td>${vm.membershipNumber}</td>
+                        <td>${formatDate(vm.startDate)}</td>
+                        <td><span style="color: ${vm.status === 'active' ? 'green' : 'red'}">${vm.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm" onclick="extendMembership(${vm.id})">Extend</button>
+                            <button class="btn btn-sm btn-danger" onclick="cancelMembership(${vm.id})">Cancel</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function editMembership(membership) {
+            document.getElementById('membershipId').value = membership.id;
+            document.getElementById('membershipName').value = membership.name;
+            document.getElementById('membershipPrice').value = membership.price;
+            document.getElementById('membershipFeatures').value = membership.features ? membership.features.join(', ') : '';
+            
+            // Set duration
+            document.querySelector(`input[name="duration"][value="${membership.duration}"]`).checked = true;
+            
+            document.getElementById('membershipModalTitle').textContent = 'Edit Membership';
+            openModal('membershipModal');
+        }
+        
+        async function handleMembershipSubmit(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('membershipId').value;
+            const name = document.getElementById('membershipName').value;
+            const duration = document.querySelector('input[name="duration"]:checked').value;
+            const price = document.getElementById('membershipPrice').value;
+            const features = document.getElementById('membershipFeatures').value
+                .split(',')
+                .map(f => f.trim())
+                .filter(f => f);
+            
+            const data = { name, duration, price, features };
+            
+            showLoading();
+            
+            let result;
+            if (id) {
+                result = await apiRequest(`/api/admin/memberships/${id}`, 'PUT', data);
+            } else {
+                result = await apiRequest('/api/admin/memberships', 'POST', data);
+            }
+            
+            hideLoading();
+            
+            if (result.success) {
+                showAlert(result.message, 'success');
+                closeModal('membershipModal');
+                document.getElementById('membershipForm').reset();
+                document.getElementById('membershipId').value = '';
+                await loadAllData();
+            } else {
+                showAlert(result.message, 'error');
+            }
+        }
+        
+        function populateVendorSelect() {
+            const select = document.getElementById('vendorSelect');
+            select.innerHTML = '<option value="">Select Vendor</option>' +
+                vendors.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+        }
+        
+        function populateMembershipSelect() {
+            const select = document.getElementById('membershipSelect');
+            select.innerHTML = '<option value="">Select Membership</option>' +
+                memberships.map(m => `<option value="${m.id}">${m.name} - ${m.duration}</option>`).join('');
+        }
+        
+        async function handleVendorMembershipSubmit(event) {
+            event.preventDefault();
+            
+            const vendorId = parseInt(document.getElementById('vendorSelect').value);
+            const membershipId = parseInt(document.getElementById('membershipSelect').value);
+            const membershipNumber = document.getElementById('membershipNumber').value;
+            
+            showLoading();
+            
+            const result = await apiRequest('/api/admin/vendor-memberships', 'POST', {
+                vendorId,
+                membershipId,
+                membershipNumber
+            });
+            
+            hideLoading();
+            
+            if (result.success) {
+                showAlert(result.message, 'success');
+                closeModal('vendorMembershipModal');
+                document.getElementById('vendorMembershipForm').reset();
+                await loadAllData();
+            } else {
+                showAlert(result.message, 'error');
+            }
+        }
+        
+        async function extendMembership(id) {
+            if (!confirm('Extend membership by 6 months?')) return;
+            
+            showLoading();
+            
+            const result = await apiRequest(`/api/admin/vendor-memberships/${id}`, 'PUT', {
+                action: 'extend'
+            });
+            
+            hideLoading();
+            
+            if (result.success) {
+                showAlert('Membership extended successfully', 'success');
+                await loadAllData();
+            } else {
+                showAlert(result.message, 'error');
+            }
+        }
+        
+        async function cancelMembership(id) {
+            if (!confirm('Cancel this membership?')) return;
+            
+            showLoading();
+            
+            const result = await apiRequest(`/api/admin/vendor-memberships/${id}`, 'PUT', {
+                status: 'cancelled'
+            });
+            
+            hideLoading();
+            
+            if (result.success) {
+                showAlert('Membership cancelled', 'success');
+                await loadAllData();
+            } else {
+                showAlert(result.message, 'error');
+            }
+        }
+        
+        function viewVendor(id) {
+            const vendor = vendors.find(v => v.id === id);
+            alert(`Vendor Details:\n\nName: ${vendor.name}\nCategory: ${vendor.category}\nEmail: ${vendor.email}\nMembership: ${vendor.membershipStatus}`);
+        }
+        
+        function viewUser(id) {
+            const user = users.find(u => u.id === id);
+            alert(`User Details:\n\nName: ${user.name}\nEmail: ${user.email}\nPhone: ${user.phone || 'N/A'}`);
+        }
+        
+        init();
+    </script>
+</body>
+</html>

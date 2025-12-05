@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Event Management System</h1>
+            <nav><ul id="nav-links"></ul></nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 style="margin: 30px 0 20px 0;">Item Requests & Transactions</h2>
+        <div id="alert"></div>
+        
+        <div class="card">
+            <div class="card-header"><h2>Item Requests from Users</h2></div>
+            <table id="requestsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item Name</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-header"><h2>Orders</h2></div>
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentUser;
+        
+        async function init() {
+            currentUser = await requireAuth('vendor');
+            if (!currentUser) return;
+            initNavigation('vendor');
+            await loadData();
+        }
+        
+        async function loadData() {
+            showLoading();
+            const [requestsResult, ordersResult] = await Promise.all([
+                apiRequest('/api/vendor/item-requests'),
+                apiRequest('/api/vendor/transactions')
+            ]);
+            hideLoading();
+            
+            if (requestsResult.success) {
+                const tbody = document.querySelector('#requestsTable tbody');
+                tbody.innerHTML = requestsResult.requests.length > 0 
+                    ? requestsResult.requests.map(r => `
+                        <tr>
+                            <td>${r.id}</td>
+                            <td>${r.itemName}</td>
+                            <td>${r.description || 'N/A'}</td>
+                            <td>${formatDate(r.date)}</td>
+                            <td>${r.status}</td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="5" class="text-center">No requests</td></tr>';
+            }
+            
+            if (ordersResult.success) {
+                const tbody = document.querySelector('#ordersTable tbody');
+                tbody.innerHTML = ordersResult.transactions.length > 0
+                    ? ordersResult.transactions.map(o => `
+                        <tr>
+                            <td>${o.id}</td>
+                            <td>${formatDate(o.orderDate)}</td>
+                            <td>${formatCurrency(o.total)}</td>
+                            <td>${o.status}</td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="4" class="text-center">No orders</td></tr>';
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>

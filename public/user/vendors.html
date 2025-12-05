@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendors</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Event Management System</h1>
+            <nav><ul id="nav-links"></ul></nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 style="margin: 30px 0 20px 0;">Available Vendors</h2>
+        <div id="alert"></div>
+        
+        <div class="product-grid" id="vendorsGrid"></div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentUser;
+        
+        async function init() {
+            currentUser = await requireAuth('user');
+            if (!currentUser) return;
+            initNavigation('user');
+            await loadVendors();
+        }
+        
+        async function loadVendors() {
+            showLoading();
+            const result = await apiRequest('/api/user/vendors');
+            hideLoading();
+            
+            if (result.success) {
+                const grid = document.getElementById('vendorsGrid');
+                grid.innerHTML = result.vendors.map(v => `
+                    <div class="product-card">
+                        <div class="product-card-body">
+                            <h3>${v.name}</h3>
+                            <p><strong>Category:</strong> ${v.category || 'General'}</p>
+                            <p><strong>Email:</strong> ${v.email}</p>
+                            <a href="/user/vendors.html?vendor=${v.id}" class="btn" onclick="event.preventDefault(); shopItems(${v.id})">Shop Items</a>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        async function shopItems(vendorId) {
+            showLoading();
+            const result = await apiRequest(`/api/user/vendors/${vendorId}/products`);
+            hideLoading();
+            
+            if (result.success) {
+                displayProducts(result.products);
+            }
+        }
+        
+        function displayProducts(products) {
+            const grid = document.getElementById('vendorsGrid');
+            if (products.length === 0) {
+                grid.innerHTML = '<p class="text-center">No products available from this vendor</p>';
+                return;
+            }
+            
+            grid.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <div class="product-card-body">
+                        <h3>${p.name}</h3>
+                        <div class="price">${formatCurrency(p.price)}</div>
+                        <p>${p.description || ''}</p>
+                        <div class="form-group">
+                            <label>Quantity:</label>
+                            <select id="qty-${p.id}">
+                                ${[1,2,3,4,5].map(i => `<option value="${i}">${i}</option>`).join('')}
+                            </select>
+                        </div>
+                        <button class="btn btn-success" onclick="addToCart(${p.id})">Add to Cart</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function addToCart(productId) {
+            const quantity = document.getElementById(`qty-${productId}`).value;
+            
+            showLoading();
+            const result = await apiRequest('/api/user/cart', 'POST', {
+                productId,
+                quantity: parseInt(quantity)
+            });
+            hideLoading();
+            
+            if (result.success) {
+                showAlert('Added to cart!', 'success');
+            } else {
+                showAlert(result.message, 'error');
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>

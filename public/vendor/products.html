@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Products</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Event Management System</h1>
+            <nav><ul id="nav-links"></ul></nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 style="margin: 30px 0 20px 0;">Your Products</h2>
+        <div id="alert"></div>
+        
+        <div class="card">
+            <div class="card-header flex-between">
+                <h2>Product List</h2>
+                <a href="/vendor/add-product.html" class="btn btn-success">Add New Product</a>
+            </div>
+            
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentUser;
+        let products = [];
+        
+        async function init() {
+            currentUser = await requireAuth('vendor');
+            if (!currentUser) return;
+            initNavigation('vendor');
+            await loadProducts();
+        }
+        
+        async function loadProducts() {
+            showLoading();
+            const result = await apiRequest('/api/vendor/products');
+            hideLoading();
+            
+            if (result.success) {
+                products = result.products;
+                renderProducts();
+            }
+        }
+        
+        function renderProducts() {
+            const tbody = document.querySelector('#productsTable tbody');
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${formatCurrency(p.price)}</td>
+                    <td>${p.description || 'N/A'}</td>
+                    <td>${p.status}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="editProduct(${p.id})">Update</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function editProduct(id) {
+            alert('Edit functionality - coming soon!');
+        }
+        
+        async function deleteProduct(id) {
+            if (!confirm('Delete this product?')) return;
+            
+            showLoading();
+            const result = await apiRequest(`/api/vendor/products/${id}`, 'DELETE');
+            hideLoading();
+            
+            if (result.success) {
+                showAlert('Product deleted', 'success');
+                await loadProducts();
+            } else {
+                showAlert(result.message, 'error');
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>

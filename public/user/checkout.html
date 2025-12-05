@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Event Management System</h1>
+            <nav><ul id="nav-links"></ul></nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 style="margin: 30px 0 20px 0;">Checkout</h2>
+        <div id="alert"></div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+            <div class="card">
+                <div class="card-header"><h2>Order Details</h2></div>
+                
+                <form id="checkoutForm" onsubmit="handleCheckout(event)">
+                    <div class="form-group">
+                        <label for="userName">Name *</label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userEmail">Email *</label>
+                        <input type="email" id="userEmail" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPhone">Phone *</label>
+                        <input type="tel" id="userPhone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userAddress">Address</label>
+                        <textarea id="userAddress" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method * (Drop-down)</label>
+                        <select id="paymentMethod" required>
+                            <option value="">Select Payment Method</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Net Banking">Net Banking</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Cash on Delivery">Cash on Delivery</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">Place Order</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <div class="card-header"><h2>Order Summary</h2></div>
+                
+                <div id="orderSummary"></div>
+                
+                <div style="border-top: 2px solid var(--border-color); padding-top: 15px; margin-top: 15px;">
+                    <div class="flex-between">
+                        <strong>Grand Total:</strong>
+                        <strong id="totalAmount" style="font-size: 1.5rem; color: var(--success-color);">₹0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentUser;
+        let cartItems = [];
+        let total = 0;
+        
+        async function init() {
+            currentUser = await requireAuth('user');
+            if (!currentUser) return;
+            initNavigation('user');
+            
+            // Pre-fill user details
+            document.getElementById('userName').value = currentUser.name || '';
+            
+            await loadCart();
+        }
+        
+        async function loadCart() {
+            showLoading();
+            const result = await apiRequest('/api/user/cart');
+            hideLoading();
+            
+            if (result.success) {
+                cartItems = result.cart;
+                
+                if (cartItems.length === 0) {
+                    showAlert('Your cart is empty', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/user/vendors.html';
+                    }, 2000);
+                    return;
+                }
+                
+                renderOrderSummary();
+            }
+        }
+        
+        function renderOrderSummary() {
+            total = 0;
+            
+            const summary = document.getElementById('orderSummary');
+            summary.innerHTML = cartItems.map(item => {
+                const subtotal = item.product.price * item.quantity;
+                total += subtotal;
+                
+                return `
+                    <div style="padding: 10px 0; border-bottom: 1px solid var(--light-bg);">
+                        <div><strong>${item.product.name}</strong></div>
+                        <div class="flex-between" style="font-size: 14px; color: var(--light-text);">
+                            <span>${formatCurrency(item.product.price)} × ${item.quantity}</span>
+                            <span>${formatCurrency(subtotal)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('totalAmount').textContent = formatCurrency(total);
+        }
+        
+        async function handleCheckout(event) {
+            event.preventDefault();
+            
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            if (!paymentMethod) {
+                showAlert('Please select a payment method', 'error');
+                return;
+            }
+            
+            // Prepare order items
+            const items = cartItems.map(item => ({
+                productId: item.productId,
+                vendorId: item.product.vendorId,
+                name: item.product.name,
+                price: item.product.price,
+                quantity: item.quantity
+            }));
+            
+            const orderData = {
+                items,
+                paymentMethod,
+                total,
+                address: document.getElementById('userAddress').value
+            };
+            
+            showLoading();
+            const result = await apiRequest('/api/user/orders', 'POST', orderData);
+            hideLoading();
+            
+            if (result.success) {
+                showAlert('Order placed successfully!', 'success');
+                setTimeout(() => {
+                    window.location.href = '/user/order-status.html';
+                }, 2000);
+            } else {
+                showAlert(result.message, 'error');
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>

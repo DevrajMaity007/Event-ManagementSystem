@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .hero .btn {
+            margin: 10px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+        
+        .features {
+            padding: 60px 0;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .feature-card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Event Management System</h1>
+            <nav>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/login.html">Login</a></li>
+                    <li><a href="/signup.html">Sign Up</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Welcome to Event Management System</h1>
+            <p>Manage your events with ease - Vendors, Products, Orders & More</p>
+            <a href="/login.html" class="btn btn-success">Get Started</a>
+            <a href="/signup.html" class="btn">Sign Up</a>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h2 class="text-center" style="font-size: 2.5rem; margin-bottom: 20px;">Our Features</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👨‍💼</div>
+                    <h3>Admin Control</h3>
+                    <p>Manage vendors, users, memberships, and view comprehensive reports and transactions.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🏪</div>
+                    <h3>Vendor Management</h3>
+                    <p>Vendors can manage their products, view transactions, and handle customer requests.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🛒</div>
+                    <h3>Easy Shopping</h3>
+                    <p>Users can browse vendors, add items to cart, manage guest lists, and place orders.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💳</div>
+                    <h3>Secure Checkout</h3>
+                    <p>Multiple payment options with secure order processing and real-time status tracking.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Reports & Analytics</h3>
+                    <p>Comprehensive reports for admins and users to track transactions and activities.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Guest Management</h3>
+                    <p>Keep track of your event guests with an easy-to-use guest list management system.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="background: var(--primary-color); color: white; padding: 20px 0; text-align: center; margin-top: 60px;">
+        <div class="container">
+            <p>&copy; 2025 Event Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/common.js"></script>
+    <script>
+        // Check if already logged in
+        checkSession().then(result => {
+            if (result.loggedIn) {
+                redirectToDashboard(result.user.role);
+            }
+        });
+    </script>
+</body>
+</html>

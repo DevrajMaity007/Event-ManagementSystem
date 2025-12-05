@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Status</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Event Management System</h1>
+            <nav><ul id="nav-links"></ul></nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 style="margin: 30px 0 20px 0;">Order Status</h2>
+        <div id="alert"></div>
+        
+        <div class="card">
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentUser;
+        
+        async function init() {
+            currentUser = await requireAuth('user');
+            if (!currentUser) return;
+            initNavigation('user');
+            await loadOrders();
+        }
+        
+        async function loadOrders() {
+            showLoading();
+            const result = await apiRequest('/api/user/orders');
+            hideLoading();
+            
+            if (result.success) {
+                const tbody = document.querySelector('#ordersTable tbody');
+                
+                if (result.orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center">No orders yet</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = result.orders.map(o => `
+                    <tr>
+                        <td>#${o.id}</td>
+                        <td>${formatDate(o.orderDate)}</td>
+                        <td>${formatCurrency(o.total)}</td>
+                        <td>${o.paymentMethod}</td>
+                        <td><span style="color: ${o.status === 'pending' ? 'orange' : 'green'}">${o.status.toUpperCase()}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>
